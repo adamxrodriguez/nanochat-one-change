@@ -1,0 +1,49 @@
+--- a/prepare.py
++++ b/prepare.py
+@@ -37,12 +37,13 @@
+ 
+ CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "autoresearch")
+ DATA_DIR = os.path.join(CACHE_DIR, "data")
+-TOKENIZER_DIR = os.path.join(CACHE_DIR, "tokenizer")
++# nanochat-one-change: vocab size is the one dial under test. Unset = upstream default (8192).
++VOCAB_SIZE = int(os.environ.get("AUTORESEARCH_VOCAB_SIZE", "8192"))
++TOKENIZER_DIR = os.path.join(CACHE_DIR, "tokenizer" if VOCAB_SIZE == 8192 else f"tokenizer_{VOCAB_SIZE}")
+ BASE_URL = "https://huggingface.co/datasets/karpathy/climbmix-400b-shuffle/resolve/main"
+ MAX_SHARD = 6542 # the last datashard is shard_06542.parquet
+ VAL_SHARD = MAX_SHARD  # pinned validation shard (shard_06542)
+ VAL_FILENAME = f"shard_{VAL_SHARD:05d}.parquet"
+-VOCAB_SIZE = 8192
+ 
+ # BPE split pattern (GPT-4 style, with \p{N}{1,2} instead of {1,3})
+ SPLIT_PATTERN = r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,2}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+"""
+--- a/train.py
++++ b/train.py
+@@ -447,16 +447,17 @@
+ FINAL_LR_FRAC = 0.0     # final LR as fraction of initial
+ 
+ # Model size
+-DEPTH = 8               # number of transformer layers
+-DEVICE_BATCH_SIZE = 128  # per-device batch size (reduce if OOM)
++DEPTH = int(os.environ.get("AUTORESEARCH_DEPTH", "8"))  # number of transformer layers
++DEVICE_BATCH_SIZE = int(os.environ.get("AUTORESEARCH_DEVICE_BATCH_SIZE", "128"))  # per-device batch size (reduce if OOM)
+ 
+ # ---------------------------------------------------------------------------
+ # Setup: tokenizer, model, optimizer, dataloader
+ # ---------------------------------------------------------------------------
+ 
+ t_start = time.time()
+-torch.manual_seed(42)
+-torch.cuda.manual_seed(42)
++SEED = int(os.environ.get("AUTORESEARCH_SEED", "42"))  # nanochat-one-change: seed knob for repeat runs
++torch.manual_seed(SEED)
++torch.cuda.manual_seed(SEED)
+ torch.set_float32_matmul_precision("high")
+ device = torch.device("cuda")
+ autocast_ctx = torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16)
+@@ -628,3 +629,6 @@
+ print(f"num_steps:        {step}")
+ print(f"num_params_M:     {num_params / 1e6:.1f}")
+ print(f"depth:            {DEPTH}")
++print(f"vocab_size:       {vocab_size}")
++print(f"device_batch:     {DEVICE_BATCH_SIZE}")
++print(f"seed:             {SEED}")

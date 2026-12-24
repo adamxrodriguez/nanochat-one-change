@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" width="900" height="760" role="img" aria-label="The GPT model in autoresearch, with the three places vocabulary size shows up: the token embedding table, the value embedding tables, and the output layer.">
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f6f4; stroke: #d9d9d5; stroke-width: 1.5; }
+    .hl { fill: #fff3ec; stroke: #f47230; stroke-width: 2.5; }
+    .grp { fill: none; stroke: #b9b9b4; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .t { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #191919; }
+    .s { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #555555; }
+    .d { font: 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #444444; }
+    .k { font: 600 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #191919; }
+    .o { font: 600 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #c2410c; }
+    .arrow { stroke: #9a9a9a; stroke-width: 1.5; fill: none; }
+    .ahf { fill: #9a9a9a; }
+    .lead { stroke: #f47230; stroke-width: 1.2; fill: none; stroke-dasharray: 3 3; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; } .box { fill: #161b22; stroke: #30363d; } .hl { fill: #2a1a10; stroke: #e76624; }
+      .grp { stroke: #484f58; } .t { fill: #e6edf3; } .s { fill: #8b949e; } .d { fill: #c9d1d9; } .k { fill: #e6edf3; }
+      .o { fill: #f0883e; } .arrow { stroke: #6e7681; } .ahf { fill: #6e7681; } .lead { stroke: #e76624; }
+    }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="ahf" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="900" height="760" rx="12"/>
+  <text class="t" x="24" y="36" style="font-size:17px">Where vocabulary size V lives in the model</text>
+  <text class="d" x="24" y="58">autoresearch train.py at depth 8 (d = 512, 4 heads). Orange = grows with V. Counts from scripts/param_table.py.</text>
+
+  <!-- input -->
+  <text class="s" x="190" y="100" text-anchor="middle">"The cat sat" → [ 464, 3797, 3332 ]</text>
+  <line class="arrow" x1="190" y1="110" x2="190" y2="128" marker-end="url(#ah)"/>
+
+  <!-- wte -->
+  <rect class="hl" x="60" y="132" width="260" height="58" rx="10"/>
+  <text class="t" x="76" y="157">Token embedding (wte)</text>
+  <text class="s" x="76" y="178">table: V rows × 512</text>
+  <line class="arrow" x1="190" y1="190" x2="190" y2="214" marker-end="url(#ah)"/>
+
+  <!-- block group -->
+  <rect class="grp" x="40" y="218" width="300" height="268" rx="14"/>
+  <text class="k" x="56" y="242">Transformer block × 8</text>
+  <rect class="box" x="60" y="256" width="260" height="96" rx="10"/>
+  <text class="t" x="76" y="280">Attention</text>
+  <text class="s" x="76" y="300">q, k, v, proj: 4 × 512²</text>
+  <text class="s" x="76" y="318">rotary positions, QK norm</text>
+  <text class="s" x="76" y="336">sliding window (S S S L)</text>
+  <rect class="box" x="60" y="366" width="260" height="78" rx="10"/>
+  <text class="t" x="76" y="390">MLP</text>
+  <text class="s" x="76" y="410">512 → 2048 → 512</text>
+  <text class="s" x="76" y="428">activation: ReLU²</text>
+  <text class="d" x="56" y="472">+ residual stream, resid and x0 scalars</text>
+
+  <!-- value embeds feeding attention -->
+  <rect class="hl" x="372" y="262" width="236" height="84" rx="10"/>
+  <text class="t" x="388" y="286">Value embeddings</text>
+  <text class="s" x="388" y="306">table: V rows × 512</text>
+  <text class="s" x="388" y="324">on 4 of 8 layers, gated</text>
+  <line class="arrow" x1="372" y1="304" x2="324" y2="304" marker-end="url(#ah)"/>
+  <text class="d" x="388" y="364">added to v: lots of capacity,</text>
+  <text class="d" x="388" y="382">almost no compute (a lookup)</text>
+
+  <line class="arrow" x1="190" y1="486" x2="190" y2="510" marker-end="url(#ah)"/>
+
+  <!-- lm_head -->
+  <rect class="hl" x="60" y="514" width="260" height="58" rx="10"/>
+  <text class="t" x="76" y="539">Output layer (lm_head)</text>
+  <text class="s" x="76" y="560">matrix: 512 × V</text>
+  <line class="arrow" x1="190" y1="572" x2="190" y2="596" marker-end="url(#ah)"/>
+
+  <rect class="box" x="60" y="600" width="260" height="58" rx="10"/>
+  <text class="t" x="76" y="625">Scores for all V tokens</text>
+  <text class="s" x="76" y="646">softcap 15·tanh(x/15)</text>
+  <line class="arrow" x1="190" y1="658" x2="190" y2="682" marker-end="url(#ah)"/>
+  <text class="k" x="60" y="704">Loss on the next token, reported as val_bpb</text>
+  <text class="s" x="60" y="726">= total nats ÷ (ln 2 × total bytes of text)</text>
+  <text class="d" x="60" y="746">Dividing by bytes, not tokens, makes every V comparable.</text>
+
+  <!-- right column: numbers -->
+  <text class="k" x="652" y="100">Parameters at V = 8,192 → 32,768</text>
+  <line class="lead" x1="320" y1="161" x2="644" y2="161"/>
+  <text class="o" x="652" y="158">wte: 4.2M → 16.8M</text>
+  <text class="d" x="652" y="177">lookup, no matmul</text>
+
+  <line class="lead" x1="608" y1="290" x2="644" y2="290"/>
+  <text class="o" x="652" y="287">value embeds: 16.8M → 67.1M</text>
+  <text class="d" x="652" y="306">lookup, no matmul</text>
+
+  <text class="k" x="652" y="406">transformer: 25.2M → 25.2M</text>
+  <text class="d" x="652" y="425">does not change with V</text>
+
+  <line class="lead" x1="320" y1="543" x2="644" y2="543"/>
+  <text class="o" x="652" y="540">lm_head: 4.2M → 16.8M</text>
+  <text class="d" x="652" y="559">a real matmul: FLOPs per</text>
+  <text class="d" x="652" y="577">token go 239M → 315M (+32%)</text>
+
+  <text class="k" x="652" y="640">total: 50.3M → 125.8M</text>
+  <text class="d" x="652" y="659">two thirds of the 32,768 model</text>
+  <text class="d" x="652" y="677">is lookup tables</text>
+</svg>

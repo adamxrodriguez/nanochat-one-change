@@ -1,0 +1,10 @@
+# pinned upstream code, downloaded by scripts/fetch_upstream.sh
+third_party/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# os
+.DS_Store

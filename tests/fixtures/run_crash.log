@@ -1,0 +1,5 @@
+Vocab size: 4,096
+Traceback (most recent call last):
+  File "/root/autoresearch/train.py", line 12, in <module>
+    from prepare import MAX_SEQ_LEN
+FileNotFoundError: [Errno 2] No such file or directory: '/root/.cache/autoresearch/tokenizer_4096/tokenizer.pkl'

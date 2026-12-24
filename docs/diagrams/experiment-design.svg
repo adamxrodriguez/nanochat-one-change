@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 400" width="1080" height="400" role="img" aria-label="Experiment design: Phase 1 sweep of 4 vocab sizes by 3 seeds at depths 8 and 12 on one H100, a decision rule fixed in advance, optional Phase 2 agent run, Phase 3 paired GPT-2 speedrun on 8xH100 if both depths agree, then publish.">
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f6f4; stroke: #d9d9d5; stroke-width: 1.5; }
+    .opt { fill: #f6f6f4; stroke: #b9b9b4; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .dec { fill: #eef5fd; stroke: #257de0; stroke-width: 1.5; }
+    .cell { fill: #257de0; }
+    .cellb { fill: #f47230; }
+    .t { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #191919; }
+    .s { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #555555; }
+    .d { font: 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #444444; }
+    .k { font: 600 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #8a8a8a; letter-spacing: 0.05em; }
+    .m { font: 600 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1b64be; }
+    .arrow { stroke: #9a9a9a; stroke-width: 1.5; fill: none; }
+    .ahf { fill: #9a9a9a; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; } .box { fill: #161b22; stroke: #30363d; } .opt { fill: #161b22; stroke: #484f58; }
+      .dec { fill: #0f1d2e; stroke: #58a6ff; } .cell { fill: #338ced; } .cellb { fill: #e76624; }
+      .t { fill: #e6edf3; } .s { fill: #8b949e; } .d { fill: #c9d1d9; } .k { fill: #8b949e; } .m { fill: #79c0ff; }
+      .arrow { stroke: #6e7681; } .ahf { fill: #6e7681; }
+    }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="ahf" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1080" height="400" rx="12"/>
+  <text class="t" x="24" y="36" style="font-size:17px">The plan: cheap evidence first, expensive run second</text>
+  <text class="d" x="24" y="58">Costs are estimates at $3 per GPU hour, the figure in the nanochat README. Check the provider's price before launching.</text>
+
+  <!-- Phase 1 -->
+  <rect class="box" x="24" y="84" width="300" height="290" rx="12"/>
+  <text class="k" x="42" y="110">PHASE 1 · SWEEP</text>
+  <text class="t" x="42" y="134">4 vocab sizes × 3 seeds</text>
+  <text class="d" x="42" y="154">at depth 8, then depth 12</text>
+  <text class="m" x="42" y="176">1×H100 · about 3.5 h · about $11</text>
+  <!-- grid of runs -->
+  <g transform="translate(118,196)">
+    <text class="s" x="-12" y="17" text-anchor="end">4,096</text>
+    <text class="s" x="-12" y="45" text-anchor="end">8,192</text>
+    <text class="s" x="-12" y="73" text-anchor="end">16,384</text>
+    <text class="s" x="-12" y="101" text-anchor="end">32,768</text>
+    <rect class="cell" x="0" y="4" width="22" height="18" rx="4"/><rect class="cell" x="28" y="4" width="22" height="18" rx="4"/><rect class="cell" x="56" y="4" width="22" height="18" rx="4"/>
+    <rect class="cellb" x="0" y="32" width="22" height="18" rx="4"/><rect class="cellb" x="28" y="32" width="22" height="18" rx="4"/><rect class="cellb" x="56" y="32" width="22" height="18" rx="4"/>
+    <rect class="cell" x="0" y="60" width="22" height="18" rx="4"/><rect class="cell" x="28" y="60" width="22" height="18" rx="4"/><rect class="cell" x="56" y="60" width="22" height="18" rx="4"/>
+    <rect class="cell" x="0" y="88" width="22" height="18" rx="4"/><rect class="cell" x="28" y="88" width="22" height="18" rx="4"/><rect class="cell" x="56" y="88" width="22" height="18" rx="4"/>
+    <text class="s" x="11" y="126" text-anchor="middle">s1</text><text class="s" x="39" y="126" text-anchor="middle">s2</text><text class="s" x="67" y="126" text-anchor="middle">s3</text>
+    <text class="d" x="94" y="45">← baseline</text>
+  </g>
+  <text class="d" x="42" y="350">each square = one 5-minute run</text>
+
+  <line class="arrow" x1="324" y1="229" x2="356" y2="229" marker-end="url(#ah)"/>
+
+  <!-- decision -->
+  <rect class="dec" x="360" y="150" width="230" height="158" rx="12"/>
+  <text class="k" x="378" y="176">RULE, FIXED IN ADVANCE</text>
+  <text class="t" x="378" y="202">Does any vocab beat</text>
+  <text class="t" x="378" y="222">8,192 by more than</text>
+  <text class="s" x="378" y="246">max(2 × seed SD, 0.002)</text>
+  <text class="t" x="378" y="270">bits per byte?</text>
+  <text class="d" x="378" y="292">computed by summarize.py</text>
+
+  <line class="arrow" x1="590" y1="229" x2="630" y2="229" marker-end="url(#ah)"/>
+  <path class="arrow" d="M475,150 V120 H634" marker-end="url(#ah)"/>
+
+  <!-- Phase 2 optional -->
+  <rect class="opt" x="638" y="84" width="200" height="72" rx="12"/>
+  <text class="k" x="654" y="108">PHASE 2 · OPTIONAL</text>
+  <text class="d" x="654" y="128">agent loop overnight</text>
+  <text class="m" x="654" y="147">1×H100 · 8 h · about $24</text>
+
+  <!-- Phase 3 -->
+  <rect class="box" x="638" y="176" width="200" height="198" rx="12"/>
+  <text class="k" x="654" y="202">PHASE 3 · SPEEDRUN</text>
+  <text class="t" x="654" y="226">nanochat d24</text>
+  <text class="d" x="654" y="246">32,768 and the winner V</text>
+  <text class="d" x="654" y="264">only if both depths agree</text>
+  <text class="m" x="654" y="288">8×H100 · about 4 h</text>
+  <text class="m" x="654" y="306">about $96 for the pair</text>
+  <text class="d" x="654" y="332">CORE vs GPT-2's 0.2565,</text>
+  <text class="d" x="654" y="350">then chat with it</text>
+
+  <line class="arrow" x1="838" y1="275" x2="870" y2="275" marker-end="url(#ah)"/>
+
+  <!-- publish -->
+  <rect class="box" x="874" y="176" width="182" height="198" rx="12"/>
+  <text class="k" x="890" y="202">PUBLISH</text>
+  <text class="d" x="890" y="228">every run in a TSV</text>
+  <text class="d" x="890" y="248">raw logs</text>
+  <text class="d" x="890" y="268">dashboard + charts</text>
+  <text class="d" x="890" y="288">chat transcript</text>
+  <text class="d" x="890" y="308">negative result</text>
+  <text class="d" x="890" y="326">published too</text>
+</svg>

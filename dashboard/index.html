@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nanochat, one change: vocab size</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e4e4e1;
+    --grid: #ececea;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent-ink: #1b64be;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --chip-a: rgba(37, 125, 224, 0.12);
+    --chip-b: rgba(244, 114, 48, 0.14);
+    --pending: #8a8a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #2c2c2c;
+      --grid: #2a2a2a;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --accent-ink: #84b9f3;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --chip-a: rgba(51, 140, 237, 0.22);
+      --chip-b: rgba(231, 102, 36, 0.22);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --border: #2c2c2c;
+    --grid: #2a2a2a;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent-ink: #84b9f3;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --chip-a: rgba(51, 140, 237, 0.22);
+    --chip-b: rgba(231, 102, 36, 0.22);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    min-height: 100vh; background: var(--surface-0); color: var(--text-primary);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--text-secondary); margin: 0; max-width: 680px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: var(--surface-1); border: 1px solid var(--border); font-size: 13px; white-space: nowrap; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pending); }
+  .pill.done .dot { background: #0aac23; }
+  nav { display: flex; gap: 4px; margin: 22px 0 18px; border-bottom: 1px solid var(--border); }
+  nav a { padding: 10px 14px; color: var(--text-secondary); text-decoration: none; font-weight: 500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+  section[hidden] { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+  .span-12 { grid-column: span 12; } .span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; }
+  .span-3 { grid-column: span 3; } .span-8 { grid-column: span 8; }
+  @media (max-width: 860px) { .span-6, .span-4, .span-3, .span-8 { grid-column: span 12; } }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card .note { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
+  .tile .label { color: var(--text-secondary); font-size: 13px; }
+  .tile .value { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+  .tile .hint { color: var(--text-secondary); font-size: 12px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg text { fill: var(--text-secondary); font-size: 12px; }
+  svg .value-label { fill: var(--text-primary); font-weight: 600; }
+  svg .grid-line { stroke: var(--grid); stroke-width: 1; }
+  svg .ref-line { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .hit { cursor: default; }
+  details { margin-top: 10px; font-size: 13px; }
+  summary { color: var(--text-secondary); cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 500; }
+  .pending-box { border: 1px dashed var(--border); border-radius: 10px; padding: 16px; color: var(--text-secondary); font-size: 14px; }
+  .pending-box strong { color: var(--text-primary); }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 0 0 12px; }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background: var(--surface-0); color: var(--text-primary); font-weight: 600; }
+  #tooltip { position: fixed; pointer-events: none; z-index: 10; background: var(--text-primary); color: var(--surface-1);
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; max-width: 260px; opacity: 0; transition: opacity .08s; }
+  textarea { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-0); color: var(--text-primary); }
+  .slider-row { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; flex-wrap: wrap; }
+  .slider-row input[type=range] { flex: 1; min-width: 200px; accent-color: var(--series-1); }
+  .slider-row output { font-weight: 600; min-width: 130px; }
+  .tokens { font: 14px/2.1 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; max-height: 300px; overflow: auto; }
+  .tokens span { padding: 2px 1px; border-radius: 3px; white-space: pre-wrap; }
+  .tokens span:nth-child(odd) { background: var(--chip-a); }
+  .tokens span:nth-child(even) { background: var(--chip-b); }
+  .merges { font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-secondary); max-height: 300px; overflow: auto; margin: 0; padding-left: 0; list-style: none; }
+  .merges b { color: var(--text-primary); font-weight: 600; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+  a { color: var(--accent-ink); }
+  footer { color: var(--text-secondary); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>nanochat, one change: tokenizer vocabulary size</h1>
+      <p class="sub">Karpathy's nanochat uses 32,768 tokens. His autoresearch harness uses 8,192. Which is right for a small,
+        fixed compute budget? Four vocab sizes, three seeds each, five minutes per run on one H100.</p>
+    </div>
+    <span class="pill" id="status"><span class="dot"></span><span id="status-text">Loading</span></span>
+  </header>
+
+  <nav>
+    <a href="#experiment" data-tab="experiment">Experiment</a>
+    <a href="#playground" data-tab="playground">Tokenizer playground</a>
+    <a href="#context" data-tab="context">GPT-2 speedrun context</a>
+  </nav>
+
+  <!-- ===================== EXPERIMENT ===================== -->
+  <section id="tab-experiment">
+    <div class="grid">
+      <div class="card tile span-3"><div class="label">Arms (vocab sizes)</div><div class="value">4</div><div class="hint">4,096 · 8,192 · 16,384 · 32,768</div></div>
+      <div class="card tile span-3"><div class="label">Seeds per arm</div><div class="value">3</div><div class="hint">12 runs per depth, 5 minutes each</div></div>
+      <div class="card tile span-3"><div class="label">Metric</div><div class="value">val_bpb</div><div class="hint">bits per byte, lower is better</div></div>
+      <div class="card tile span-3"><div class="label">Runs finished</div><div class="value" id="runs-done">0</div><div class="hint" id="runs-hint">of 24 planned (depth 8 and 12)</div></div>
+
+      <div class="card span-8">
+        <h2>Result: validation bits per byte, by vocab size</h2>
+        <p class="note">One dot per seed. The line joins the arm means. Dashed line: the 8,192 baseline mean.</p>
+        <div class="seg" role="group" aria-label="Model depth"><button type="button" data-depth="8" aria-pressed="true">Depth 8</button><button type="button" data-depth="12" aria-pressed="false">Depth 12</button></div>
+        <div id="chart-bpb"></div>
+        <details><summary>Table view</summary><div id="table-bpb"></div></details>
+      </div>
+      <div class="card span-4">
+        <h2>Verdict</h2>
+        <p class="note">Rule fixed before any run (experiment/HYPOTHESIS.md): an arm differs from 8,192 only if its mean is
+          lower or higher by more than max(2 × pooled seed SD, 0.002).</p>
+        <div id="verdicts"></div>
+        <p class="note" style="margin-top:16px"><strong>Phase 3 speedrun rule.</strong> Run 32,768 and the winner on one 8×H100 node
+          only if the same vocab size wins at depth 8 and at depth 12 and beats 32,768 by the same margin.</p>
+        <div id="trigger"></div>
+      </div>
+
+      <div class="card span-6">
+        <h2>Parameters by vocab size (depth 8)</h2>
+        <p class="note">Computed from the code before any training. The transformer stays the same; the token tables grow.</p>
+        <div class="legend">
+          <span><i style="background:var(--series-1)"></i>Transformer layers</span>
+          <span><i style="background:var(--series-2)"></i>Token tables (wte + value embeds)</span>
+          <span><i style="background:var(--series-3)"></i>Output layer (lm_head)</span>
+        </div>
+        <div id="chart-params"></div>
+        <details><summary>Table view</summary><div id="table-params"></div></details>
+      </div>
+      <div class="card span-6">
+        <h2>Training compute per token (depth 8)</h2>
+        <p class="note">Token tables are lookups, so they add almost no compute. Only the output layer does.</p>
+        <div id="chart-flops"></div>
+        <details><summary>Table view</summary><div id="table-flops"></div></details>
+      </div>
+
+      <div class="card span-12">
+        <h2>Throughput: text read per second</h2>
+        <p class="note">Tokens per second times bytes per token. A bigger vocab is slower per token but each token carries more text.</p>
+        <div id="chart-throughput"></div>
+        <details><summary>Table view</summary><div id="table-throughput"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PLAYGROUND ===================== -->
+  <section id="tab-playground" hidden>
+    <div class="grid">
+      <div class="card span-12">
+        <h2>Train a tokenizer in your browser</h2>
+        <p class="note">This is byte-pair encoding (BPE), the same algorithm nanochat uses, on a small text. It starts with 256 tokens (one per byte)
+          and keeps merging the most frequent neighboring pair. Each merge adds one token. Edit the text or drag the slider.</p>
+        <textarea id="pg-text" spellcheck="false"></textarea>
+        <div class="slider-row">
+          <label for="pg-vocab">Vocabulary size</label>
+          <input id="pg-vocab" type="range" min="256" max="656" step="1" value="400">
+          <output id="pg-vocab-out">400 tokens</output>
+        </div>
+      </div>
+      <div class="card tile span-4"><div class="label">Text length</div><div class="value" id="pg-bytes">0</div><div class="hint">bytes (UTF-8)</div></div>
+      <div class="card tile span-4"><div class="label">Becomes</div><div class="value" id="pg-tokens">0</div><div class="hint">tokens at this vocabulary size</div></div>
+      <div class="card tile span-4"><div class="label">Bytes per token</div><div class="value" id="pg-bpt">0</div><div class="hint">higher = each token carries more text</div></div>
+      <div class="card span-8">
+        <h2>How the text splits</h2>
+        <p class="note">Alternating shading marks token boundaries.</p>
+        <div class="tokens" id="pg-tokens-view"></div>
+      </div>
+      <div class="card span-4">
+        <h2>Most recent merges</h2>
+        <p class="note">Newest first. Each line is one new vocabulary entry.</p>
+        <ol class="merges" id="pg-merges"></ol>
+      </div>
+      <div class="card span-12">
+        <h2>Bytes per token as the vocabulary grows</h2>
+        <p class="note">Early merges help a lot (common pairs like "th", " the"). Later merges help less. Real tokenizers show the same curve,
+          which is why 8,192 vs 32,768 is a real trade-off and not an obvious win. Watch the merge list near the top of the slider: on a text
+          this small, late merges are seen only once or twice, so the tokenizer starts memorizing the text. That is the "rare tokens" cost of a big vocabulary.</p>
+        <div id="chart-pg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTEXT ===================== -->
+  <section id="tab-context" hidden>
+    <div class="grid">
+      <div class="card span-8">
+        <h2>Time to GPT-2 on one 8xH100 node (nanochat leaderboard)</h2>
+        <p class="note">Hours of training to beat GPT-2's CORE score of 0.2565. OpenAI's 2019 GPT-2 took 168 hours on 32 TPU v3 chips.
+          Copied from the nanochat README at the pinned commit.</p>
+        <div id="chart-lb"></div>
+        <details><summary>Table view</summary><div id="table-lb"></div></details>
+      </div>
+      <div class="card span-4">
+        <h2>Where this study fits</h2>
+        <p class="note">Phase 1 (this dashboard): 24 short runs on autoresearch's 5-minute harness, one H100: 12 at depth 8, 12 at depth 12.</p>
+        <p class="note">Phase 2 (optional): hand the winning setting to the autoresearch agent overnight.</p>
+        <p class="note">Phase 3: the full nanochat speedrun on 8xH100, as a pair (32,768 and the winner, about 2 hours each), only if depth 8 and depth 12 agree. Then chat with the model.</p>
+        <p class="note">At $3 per GPU hour (the nanochat README's figure), Phase 1 is about $11 and the Phase 3 pair about $96.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Built from <code>experiment/results/*.tsv</code> by <code>scripts/summarize.py</code> and from <code>scripts/param_table.py</code>.
+    Upstream: karpathy/nanochat @ 92d63d4, karpathy/autoresearch @ 228791f.</footer>
+</div>
+<div id="tooltip" role="tooltip"></div>
+</div>
+
+<script src="data/params.js"></script>
+<script src="data/results.js"></script>
+<script src="data/leaderboard.js"></script>
+<script src="bpe.js"></script>
+<script>
+(function () {
+  "use strict";
+  var theme = new URLSearchParams(location.search).get("theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  var VOCABS = [4096, 8192, 16384, 32768];
+  var fmt = function (n, d) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var M = function (n) { return (n / 1e6).toFixed(1) + "M"; };
+  var NS = "http://www.w3.org/2000/svg";
+
+  // ---------- tooltip ----------
+  var tip = document.getElementById("tooltip");
+  function showTip(html, ev) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    var x = Math.min(ev.clientX + 14, window.innerWidth - 270), y = ev.clientY + 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.style.opacity = 0; }
+  function hover(el, html) {
+    el.addEventListener("mousemove", function (ev) { showTip(typeof html === "function" ? html(ev) : html, ev); });
+    el.addEventListener("mouseleave", hideTip);
+  }
+
+  // ---------- svg helpers ----------
+  function svg(w, h) {
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", "100%");
+    s.setAttribute("role", "img"); return s;
+  }
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function text(parent, x, y, str, attrs) {
+    var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent); t.textContent = str; return t;
+  }
+  // bar path: square at the baseline (left), 4px rounded data end (right)
+  function hbar(x, y, w, h, roundEnd) {
+    var r = roundEnd ? Math.min(4, w, h / 2) : 0;
+    return "M" + x + "," + y + "h" + (w - r) + (r ? "a" + r + "," + r + " 0 0 1 " + r + "," + r : "") +
+      "v" + (h - 2 * r) + (r ? "a" + r + "," + r + " 0 0 1 " + -r + "," + r : "") + "h" + -(w - r) + "z";
+  }
+  function table(target, head, rows) {
+    var html = "<table><thead><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.forEach(function (r) { html += "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; });
+    document.getElementById(target).innerHTML = html + "</tbody></table>";
+  }
+  function niceTicks(max, count) {
+    var raw = max / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).find(function (s) { return s >= raw; });
+    var out = []; for (var v = 0; v < max + step - 1e-9; v += step) out.push(v); return out;
+  }
+
+  // ---------- horizontal bar chart (stacked or single) ----------
+  function hbars(target, rows, opts) {
+    var W = 520, rowH = 40, top = 6, left = 72, right = 64, bottom = 26;
+    var H = top + rows.length * rowH + bottom;
+    var max = opts.max || Math.max.apply(null, rows.map(function (r) { return r.segments.reduce(function (a, s) { return a + s.value; }, 0); }));
+    var ticks = niceTicks(max, 4); max = ticks[ticks.length - 1];
+    var sx = function (v) { return (W - left - right) * v / max; };
+    var s = svg(W, H);
+    s.setAttribute("aria-label", opts.label);
+    ticks.forEach(function (t) {
+      var x = left + sx(t);
+      el("line", { x1: x, x2: x, y1: top, y2: H - bottom, "class": "grid-line" }, s);
+      text(s, x, H - 8, opts.tick(t), { "text-anchor": "middle" });
+    });
+    rows.forEach(function (r, i) {
+      var y = top + i * rowH + (rowH - 22) / 2, x = left;
+      text(s, left - 10, y + 15, r.label, { "text-anchor": "end" });
+      var nonzero = r.segments.filter(function (sg) { return sg.value > 0; });
+      nonzero.forEach(function (sg, j) {
+        var w = sx(sg.value), last = j === nonzero.length - 1;
+        var gap = last ? 0 : 2;
+        var p = el("path", { d: hbar(x, y, Math.max(w - gap, 1), 22, last), fill: sg.color, "class": "hit" }, s);
+        hover(p, sg.tip);
+        x += w;
+      });
+      text(s, x + 6, y + 15, r.endLabel, { "class": "value-label" });
+    });
+    var host = document.getElementById(target); host.innerHTML = ""; host.appendChild(s);
+  }
+
+  // ---------- experiment: parameters and flops ----------
+  var P = (window.PARAMS || []).filter(function (r) { return r.arch === "autoresearch" && r.depth === 8; });
+  var base = P.find(function (r) { return r.vocab === 8192; });
+  hbars("chart-params", P.map(function (r) {
+    var tables = r.wte + r.value_embeds;
+    return {
+      label: fmt(r.vocab), endLabel: M(r.total),
+      segments: [
+        { value: r.transformer_matrices, color: "var(--series-1)", tip: "<b>" + fmt(r.vocab) + " tokens</b><br>Transformer layers: " + M(r.transformer_matrices) },
+        { value: tables, color: "var(--series-2)", tip: "<b>" + fmt(r.vocab) + " tokens</b><br>Token tables: " + M(tables) + "<br>(" + Math.round(100 * tables / r.total) + "% of the model)" },
+        { value: r.lm_head, color: "var(--series-3)", tip: "<b>" + fmt(r.vocab) + " tokens</b><br>Output layer: " + M(r.lm_head) }
+      ]
+    };
+  }), { label: "Stacked bars of parameter counts per vocab size", tick: function (t) { return Math.round(t / 1e6) + "M"; } });
+  table("table-params", ["Vocab", "Transformer", "Token tables", "lm_head", "Total"],
+    P.map(function (r) { return [fmt(r.vocab), M(r.transformer_matrices), M(r.wte + r.value_embeds), M(r.lm_head), M(r.total)]; }));
+
+  hbars("chart-flops", P.map(function (r) {
+    var pct = Math.round(100 * (r.flops_per_token / base.flops_per_token - 1));
+    return { label: fmt(r.vocab), endLabel: Math.round(r.flops_per_token / 1e6) + "M",
+      segments: [{ value: r.flops_per_token, color: "var(--series-1)",
+        tip: "<b>" + fmt(r.vocab) + " tokens</b><br>" + Math.round(r.flops_per_token / 1e6) + "M FLOPs per token<br>" + (pct >= 0 ? "+" : "") + pct + "% vs 8,192" }] };
+  }), { label: "Training FLOPs per token per vocab size", tick: function (t) { return Math.round(t / 1e6) + "M"; } });
+  table("table-flops", ["Vocab", "FLOPs per token", "vs 8,192"],
+    P.map(function (r) { var p = Math.round(100 * (r.flops_per_token / base.flops_per_token - 1)); return [fmt(r.vocab), fmt(r.flops_per_token), (p >= 0 ? "+" : "") + p + "%"]; }));
+
+  // ---------- experiment: results ----------
+  var R = window.RESULTS || { status: "pending", arms: [], verdicts: [] };
+  function isSweep(x) { return String(x.phase) === "1" || String(x.phase) === "1b"; }
+  var sweep = R.arms.filter(isSweep);
+  var done = sweep.reduce(function (n, a) { return n + a.ok; }, 0);
+  document.getElementById("runs-done").textContent = done;
+  var status = document.getElementById("status"), statusText = document.getElementById("status-text");
+  if (R.status === "pending" || !sweep.length) {
+    statusText.textContent = "Designed, not yet run";
+  } else {
+    status.classList.add("done");
+    statusText.textContent = "Phase 1 results: " + done + " runs";
+  }
+
+  function pendingBox(target, msg) {
+    document.getElementById(target).innerHTML = '<div class="pending-box">' + msg + "</div>";
+  }
+
+  function showDepth(depth) {
+    [].forEach.call(document.querySelectorAll("[data-depth]"), function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-depth")) === depth));
+    });
+    var arms = sweep.filter(function (a) { return a.depth === depth; });
+    if (!arms.length) {
+      var file = depth === 8 ? "phase1.tsv" : "phase1b.tsv";
+      var more = depth === 8
+        ? "<br><br><strong>Prediction, written before any run:</strong> a U shape. " +
+          "4,096 is worse than 8,192 (too little text per token). 32,768 is worse than 8,192 at this size (32% more compute per token " +
+          "and a smaller micro-batch to fit in memory). 16,384 is the open question."
+        : "<br><br>Depth 12 checks whether the best vocab size moves as the model grows. Larger models have been reported to prefer " +
+          "larger vocabularies, so a winner at depth 8 alone says little about the GPT-2 size run.";
+      pendingBox("chart-bpb", "<strong>No depth " + depth + " runs yet.</strong> This chart fills in from <code>experiment/results/" + file +
+        "</code> after <code>scripts/phase1_sweep.sh</code> runs on a GPU." + more);
+      pendingBox("table-bpb", "No runs yet.");
+      pendingBox("verdicts", "Waiting for results. The verdict is computed by <code>scripts/summarize.py</code>, not written by hand.");
+      pendingBox("chart-throughput", "<strong>No runs yet.</strong> Needs tokens/sec from the runs and bytes/token from <code>scripts/tokenizer_stats.py</code>.");
+      pendingBox("table-throughput", "No runs yet.");
+    } else {
+      drawBpb(arms);
+      drawVerdicts(R.verdicts.filter(function (v) { return isSweep(v) && v.depth === depth; }));
+      drawThroughput(arms);
+    }
+  }
+  [].forEach.call(document.querySelectorAll("[data-depth]"), function (b) {
+    b.addEventListener("click", function () { showDepth(Number(b.getAttribute("data-depth"))); });
+  });
+  showDepth(8);
+
+  var T = R.speedrun_trigger || { status: "pending", reason: "no results yet" };
+  var tLabel = { "pending": "Waiting.", "triggered": "Triggered.", "not triggered": "Not triggered." }[T.status] || T.status;
+  var tRun = T.status === "triggered" ? "Run 32,768 and " + fmt(T.vocab) + " on one node. " : "";
+  var tReason = String(T.reason).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  document.getElementById("trigger").innerHTML = '<div class="pending-box"><strong>' + tLabel + "</strong> " + tRun +
+    tReason.charAt(0).toUpperCase() + tReason.slice(1) + ".</div>";
+
+  function drawBpb(arms) {
+    var W = 680, H = 300, left = 64, right = 24, top = 16, bottom = 36;
+    var all = [];
+    arms.forEach(function (a) { a.seeds.forEach(function (s) { if (s.val_bpb != null) all.push(s.val_bpb); }); });
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.15 || 0.005;
+    lo -= pad; hi += pad;
+    var xs = function (i) { return left + (W - left - right) * (i + 0.5) / VOCABS.length; };
+    var ys = function (v) { return top + (H - top - bottom) * (hi - v) / (hi - lo); };
+    var s = svg(W, H); s.setAttribute("aria-label", "Validation bits per byte by vocab size");
+    for (var k = 0; k <= 4; k++) {
+      var v = lo + (hi - lo) * k / 4, y = ys(v);
+      el("line", { x1: left, x2: W - right, y1: y, y2: y, "class": "grid-line" }, s);
+      text(s, left - 8, y + 4, v.toFixed(3), { "text-anchor": "end" });
+    }
+    VOCABS.forEach(function (vb, i) { text(s, xs(i), H - 12, fmt(vb), { "text-anchor": "middle" }); });
+    var baseArm = arms.find(function (a) { return a.vocab === 8192 && a.val_bpb; });
+    if (baseArm) {
+      var by = ys(baseArm.val_bpb.mean);
+      el("line", { x1: left, x2: W - right, y1: by, y2: by, "class": "ref-line" }, s);
+      text(s, W - right, by - 6, "8,192 mean " + baseArm.val_bpb.mean.toFixed(4), { "text-anchor": "end" });
+    }
+    var pts = [];
+    VOCABS.forEach(function (vb, i) {
+      var a = arms.find(function (x) { return x.vocab === vb; });
+      if (a && a.val_bpb) pts.push([xs(i), ys(a.val_bpb.mean)]);
+    });
+    if (pts.length > 1) el("polyline", { points: pts.map(function (p) { return p.join(","); }).join(" "), fill: "none",
+      stroke: "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+    VOCABS.forEach(function (vb, i) {
+      var a = arms.find(function (x) { return x.vocab === vb; }); if (!a) return;
+      var ok = a.seeds.filter(function (sd) { return sd.val_bpb != null; });
+      ok.forEach(function (sd, j) {
+        var cx = xs(i) + (j - (ok.length - 1) / 2) * 12, cy = ys(sd.val_bpb);
+        el("circle", { cx: cx, cy: cy, r: 6, fill: "var(--surface-1)" }, s);
+        var c = el("circle", { cx: cx, cy: cy, r: 4, fill: "var(--series-1)" }, s);
+        var hit = el("circle", { cx: cx, cy: cy, r: 10, fill: "transparent", "class": "hit" }, s);
+        hover(hit, "<b>vocab " + fmt(vb) + ", seed " + sd.seed + "</b><br>val_bpb " + sd.val_bpb.toFixed(4));
+      });
+    });
+    var host = document.getElementById("chart-bpb"); host.innerHTML = ""; host.appendChild(s);
+    table("table-bpb", ["Vocab", "Runs ok", "Mean val_bpb", "SD", "Min", "Max", "Micro-batch"],
+      arms.map(function (a) { var v = a.val_bpb || {}; return [fmt(a.vocab), a.ok + " of " + a.runs, v.mean ? v.mean.toFixed(4) : "-",
+        v.std != null ? v.std.toFixed(4) : "-", v.min ? v.min.toFixed(4) : "-", v.max ? v.max.toFixed(4) : "-", (a.device_batch || []).join(", ")]; }));
+  }
+
+  function drawVerdicts(vs) {
+    var host = document.getElementById("verdicts");
+    if (!vs.length) { host.innerHTML = '<div class="pending-box">Not enough runs for a verdict yet.</div>'; return; }
+    host.innerHTML = "<table><thead><tr><th>Vocab vs 8,192</th><th>Delta</th><th>Call</th></tr></thead><tbody>" +
+      vs.map(function (v) { return "<tr><td>" + fmt(v.vocab) + "</td><td>" + (v.delta_bpb >= 0 ? "+" : "") + v.delta_bpb.toFixed(4) +
+        "</td><td>" + v.call + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  function drawThroughput(arms) {
+    var have = arms.filter(function (a) { return a.bytes_per_sec; });
+    if (!have.length) { pendingBox("chart-throughput", "Runs exist, but bytes per token has not been measured yet (<code>scripts/tokenizer_stats.py</code>)."); return; }
+    hbars("chart-throughput", have.map(function (a) {
+      return { label: fmt(a.vocab), endLabel: (a.bytes_per_sec / 1e6).toFixed(1) + " MB/s",
+        segments: [{ value: a.bytes_per_sec, color: "var(--series-1)", tip: "<b>" + fmt(a.vocab) + "</b><br>" +
+          fmt(a.tokens_per_sec.mean) + " tokens/s<br>" + a.bytes_per_token.toFixed(2) + " bytes/token" }] };
+    }), { label: "Bytes of text processed per second", tick: function (t) { return (t / 1e6).toFixed(0) + " MB/s"; } });
+    table("table-throughput", ["Vocab", "Tokens/s", "Bytes/token", "Bytes/s"],
+      have.map(function (a) { return [fmt(a.vocab), fmt(a.tokens_per_sec.mean), a.bytes_per_token.toFixed(3), fmt(a.bytes_per_sec)]; }));
+  }
+
+  // ---------- context: leaderboard ----------
+  var LB = window.LEADERBOARD || { entries: [] };
+  if (LB.entries.length) hbars("chart-lb", LB.entries.map(function (e) {
+    return { label: "#" + e.rank, endLabel: e.hours.toFixed(2) + " h",
+      segments: [{ value: e.hours, color: "var(--series-1)", tip: "<b>#" + e.rank + ": " + e.what + "</b><br>" + e.hours + " hours · CORE " + e.core +
+        "<br>val_bpb " + e.val_bpb + " · " + e.date }] };
+  }), { label: "Hours to GPT-2 by leaderboard entry", tick: function (t) { return t + " h"; } });
+  table("table-lb", ["#", "Change", "Hours", "val_bpb", "CORE", "Date"],
+    LB.entries.map(function (e) { return [e.rank, e.what, e.hours.toFixed(2), e.val_bpb, e.core, e.date]; }));
+
+  // ---------- playground ----------
+  var SAMPLE = [
+    "A language model never sees letters. Before training starts, a tokenizer cuts the text into pieces and gives each piece a number. The model only ever learns to predict the next number.",
+    "Byte pair encoding builds those pieces from the data. It starts with the 256 possible bytes, then counts which two pieces sit next to each other most often, and glues them into a new piece. Then it counts again. The words that show up all the time, like the, and, that and tokenizer, end up as single pieces. Rare words stay split into smaller parts.",
+    "The number of pieces is the vocabulary size. A bigger vocabulary means each piece carries more text, so the model reads more text per step. It also means a bigger table at the input, a bigger table at the output, and more pieces that the model rarely sees. nanochat picks 32,768 pieces. autoresearch picks 8,192. This project measures which one trains the better model in five minutes."
+  ].join("\n\n");
+  var ta = document.getElementById("pg-text"), slider = document.getElementById("pg-vocab");
+  ta.value = SAMPLE;
+  var model = null, trainedFor = null, curve = [];
+  function retrain() {
+    var maxMerges = Number(slider.max) - 256;
+    model = BPE.train(ta.value, maxMerges); trainedFor = ta.value;
+    var realMax = 256 + model.merges.length;
+    slider.max = String(Math.max(realMax, 257));
+    curve = [];
+    var step = Math.max(1, Math.round(model.merges.length / 80));
+    for (var k = 0; k <= model.merges.length; k += step) curve.push([256 + k, BPE.stats(ta.value, model, k).bytesPerToken]);
+    if (curve[curve.length - 1][0] !== realMax) curve.push([realMax, BPE.stats(ta.value, model).bytesPerToken]);
+  }
+  function renderPg() {
+    if (trainedFor !== ta.value) retrain();
+    var vocab = Math.min(Number(slider.value), 256 + model.merges.length), k = vocab - 256;
+    document.getElementById("pg-vocab-out").textContent = fmt(vocab) + " tokens";
+    var st = BPE.stats(ta.value, model, k);
+    document.getElementById("pg-bytes").textContent = fmt(st.bytes);
+    document.getElementById("pg-tokens").textContent = fmt(st.tokens);
+    document.getElementById("pg-bpt").textContent = st.bytesPerToken.toFixed(2);
+    var view = document.getElementById("pg-tokens-view"); view.innerHTML = "";
+    st.ids.forEach(function (id) {
+      var sp = document.createElement("span"); sp.textContent = BPE.piece(id, model);
+      sp.title = "token " + id; view.appendChild(sp);
+    });
+    var ol = document.getElementById("pg-merges"); ol.innerHTML = "";
+    model.merges.slice(0, k).slice(-40).reverse().forEach(function (m) {
+      var li = document.createElement("li");
+      var show = function (id) { return JSON.stringify(BPE.piece(id, model)); };
+      li.innerHTML = "<b>" + m[2] + "</b> = " + show(m[0]).replace(/</g, "&lt;") + " + " + show(m[1]).replace(/</g, "&lt;") + " (seen " + m[3] + "×)";
+      ol.appendChild(li);
+    });
+    drawPgCurve(vocab);
+  }
+  function drawPgCurve(current) {
+    var W = 1000, H = 240, left = 56, right = 24, top = 14, bottom = 34;
+    var xMin = 256, xMax = curve[curve.length - 1][0];
+    var yMax = Math.ceil(Math.max.apply(null, curve.map(function (p) { return p[1]; })) + 0.5);
+    var xs = function (v) { return left + (W - left - right) * (v - xMin) / Math.max(xMax - xMin, 1); };
+    var ys = function (v) { return top + (H - top - bottom) * (1 - v / yMax); };
+    var s = svg(W, H); s.setAttribute("aria-label", "Bytes per token versus vocabulary size");
+    for (var t = 0; t <= yMax; t += 1) {
+      el("line", { x1: left, x2: W - right, y1: ys(t), y2: ys(t), "class": "grid-line" }, s);
+      text(s, left - 8, ys(t) + 4, t.toFixed(0), { "text-anchor": "end" });
+    }
+    niceTicks(xMax - xMin, 6).forEach(function (d) {
+      if (xMin + d > xMax) return; text(s, xs(xMin + d), H - 12, fmt(xMin + d), { "text-anchor": "middle" });
+    });
+    el("path", { d: curve.map(function (p, i) { return (i ? "L" : "M") + xs(p[0]) + "," + ys(p[1]); }).join(""), fill: "none",
+      stroke: "var(--series-1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+    var cur = BPE.stats(ta.value, model, current - 256).bytesPerToken;
+    el("circle", { cx: xs(current), cy: ys(cur), r: 6, fill: "var(--surface-1)" }, s);
+    el("circle", { cx: xs(current), cy: ys(cur), r: 4, fill: "var(--series-1)" }, s);
+    text(s, xs(current) - 10, ys(cur) - 14, cur.toFixed(2) + " bytes/token at " + fmt(current), { "class": "value-label", "text-anchor": "end" });
+    var cross = el("line", { x1: 0, x2: 0, y1: top, y2: H - bottom, stroke: "var(--text-secondary)", "stroke-width": 1, opacity: 0 }, s);
+    var hit = el("rect", { x: left, y: top, width: W - left - right, height: H - top - bottom, fill: "transparent" }, s);
+    hit.addEventListener("mousemove", function (ev) {
+      var r = s.getBoundingClientRect(), vx = (ev.clientX - r.left) * W / r.width;
+      var v = Math.round(xMin + (vx - left) / (W - left - right) * (xMax - xMin));
+      var near = curve.reduce(function (a, p) { return Math.abs(p[0] - v) < Math.abs(a[0] - v) ? p : a; });
+      cross.setAttribute("x1", xs(near[0])); cross.setAttribute("x2", xs(near[0])); cross.setAttribute("opacity", 0.6);
+      showTip("<b>" + fmt(near[0]) + " tokens</b><br>" + near[1].toFixed(2) + " bytes per token", ev);
+    });
+    hit.addEventListener("mouseleave", function () { cross.setAttribute("opacity", 0); hideTip(); });
+    var host = document.getElementById("chart-pg"); host.innerHTML = ""; host.appendChild(s);
+  }
+  var debounce;
+  ta.addEventListener("input", function () { clearTimeout(debounce); debounce = setTimeout(function () { slider.max = "656"; renderPg(); }, 250); });
+  slider.addEventListener("input", renderPg);
+
+  // ---------- tabs ----------
+  var pgReady = false;
+  function route() {
+    var tab = (location.hash || "#experiment").slice(1);
+    if (!document.getElementById("tab-" + tab)) tab = "experiment";
+    ["experiment", "playground", "context"].forEach(function (t) {
+      document.getElementById("tab-" + t).hidden = t !== tab;
+      document.querySelector('nav a[data-tab="' + t + '"]').setAttribute("aria-current", t === tab ? "page" : "false");
+    });
+    if (tab === "playground" && !pgReady) { pgReady = true; renderPg(); }
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Vocab size: 32,768
+Time budget: 300s
+Traceback (most recent call last):
+  File "/root/autoresearch/train.py", line 563, in <module>
+    loss = model(x, y)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 GiB. GPU 0 has a total capacity of 79.19 GiB of which 9.81 GiB is free.

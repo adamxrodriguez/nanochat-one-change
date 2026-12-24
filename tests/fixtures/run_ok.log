@@ -1,0 +1,17 @@
+Vocab size: 8,192
+Time budget: 300s
+Gradient accumulation steps: 2
+step 00952 (100.0%) | loss: 3.012345 | lrm: 0.00 | dt: 315ms | tok/sec: 1,664,000 | mfu: 39.8% | epoch: 1 | remaining: 0s    
+---
+val_bpb:          0.997900
+training_seconds: 300.1
+total_seconds:    325.9
+peak_vram_mb:     45060.2
+mfu_percent:      39.80
+total_tokens_M:   499.6
+num_steps:        953
+num_params_M:     50.3
+depth:            8
+vocab_size:       8192
+device_batch:     128
+seed:             42
