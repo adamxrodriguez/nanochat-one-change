@@ -1,0 +1,13 @@
+phase	depth	vocab_size	seed	device_batch	status	val_bpb	training_seconds	total_seconds	total_tokens_M	num_steps	num_params_M	peak_vram_mb	mfu_percent	error	log
+1b	12	4096	1	64	ok	1.044556	300.7	368.6	203.9	389	110.1	47738.6	44.75		experiment/results/logs/p1b_d12_v4096_s1_b64.log
+1b	12	8192	1	64	ok	1.016585	300.7	360.5	198.7	379	135.3	48988.6	44.79		experiment/results/logs/p1b_d12_v8192_s1_b64.log
+1b	12	16384	1	64	ok	1.005883	300.7	364.8	188.2	359	185.6	51489.1	44.69		experiment/results/logs/p1b_d12_v16384_s1_b64.log
+1b	12	32768	1	64	ok	1.011386	300.5	367.4	169.9	324	286.3	56490.4	44.42		experiment/results/logs/p1b_d12_v32768_s1_b64.log
+1b	12	8192	2	64	ok	1.027495	300.5	340.3	198.2	378	135.3	48990.1	44.71		experiment/results/logs/p1b_d12_v8192_s2_b64.log
+1b	12	16384	2	64	ok	1.007794	300.6	340.7	188.2	359	185.6	51489.3	44.71		experiment/results/logs/p1b_d12_v16384_s2_b64.log
+1b	12	32768	2	64	ok	1.008191	300.4	349.3	169.9	324	286.3	56490.4	44.42		experiment/results/logs/p1b_d12_v32768_s2_b64.log
+1b	12	4096	2	64	ok	1.03632	300.6	338.2	203.9	389	110.1	47740.3	44.76		experiment/results/logs/p1b_d12_v4096_s2_b64.log
+1b	12	16384	3	64	ok	1.017201	300.1	340.2	187.7	358	185.6	51489.3	44.65		experiment/results/logs/p1b_d12_v16384_s3_b64.log
+1b	12	32768	3	64	ok	1.004894	300.6	348.5	169.9	324	286.3	56490.4	44.4		experiment/results/logs/p1b_d12_v32768_s3_b64.log
+1b	12	4096	3	64	ok	1.040935	300.2	338.6	203.4	388	110.1	47740.3	44.7		experiment/results/logs/p1b_d12_v4096_s3_b64.log
+1b	12	8192	3	64	ok	1.017032	300.4	339.8	198.2	378	135.3	48990.1	44.72		experiment/results/logs/p1b_d12_v8192_s3_b64.log

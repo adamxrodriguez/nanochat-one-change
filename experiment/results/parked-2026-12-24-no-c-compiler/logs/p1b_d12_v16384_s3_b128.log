@@ -1,0 +1,11 @@
+Vocab size: 16,384
+Model config: {'sequence_len': 2048, 'vocab_size': 16384, 'n_layer': 12, 'n_head': 6, 'n_kv_head': 6, 'n_embd': 768, 'window_pattern': 'SSSL'}
+Parameter counts:
+  wte                     : 12,582,912
+  value_embeds            : 75,497,472
+  lm_head                 : 12,582,912
+  transformer_matrices    : 84,935,808
+  scalars                 : 24
+  total                   : 185,599,128
+Estimated FLOPs per token: 7.266701e+08
+Scaling AdamW LRs by 1/sqrt(768/768) = 1.000000

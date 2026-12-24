@@ -98,4 +98,24 @@ What happens next (Phase 3, the GPT-2 speedrun):
 
 ## Notes added after runs
 
-_None yet._
+**2026-12-24, after Phase 1 and 1b.** Nothing above this section was changed after the runs.
+
+- Ran on one H100 80GB, 16:29 to 18:50 UTC, 24 runs, all `ok`. Commit `1982ef4` (this file with
+  the rule) was public at 16:17 UTC.
+- Prediction 1 (4,096 worse than 8,192): right at depth 8 (+0.0153) and depth 12 (+0.0202).
+- Prediction 2 (32,768 worse than 8,192 at depth 8): wrong. No clear difference (−0.0015 against a
+  margin of 0.0030). The reasoning assumed 32,768 would need a smaller micro-batch; at depth 8
+  every arm fit 128.
+- Open question (16,384 versus 8,192): 16,384 better at depth 8 (−0.0122); at depth 12 ahead by
+  0.0101 but inside that depth's margin (0.0122), so no clear difference.
+- Phase 3 rule: not triggered. Depth 8's winner is 16,384, depth 12's lowest mean is 32,768
+  (better than 8,192 by 0.0122, margin 0.0099). Per the rule above, the drift is the finding and the
+  speedrun pair is not run on this evidence.
+- Deviations from the setup: at depth 12 every arm ran out of memory at micro-batch 128 and ran at
+  64 (gradient accumulation keeps the optimizer batch the same). The machine had 4 CPU cores; MFU
+  held at 38% to 45%.
+- A first attempt crashed in every run because the machine had no C compiler for `torch.compile`.
+  Its 20 rows are kept in `results/parked-2026-12-24-no-c-compiler/` and are not counted. After
+  installing gcc, the whole sweep was rerun from the start.
+- `scripts/summarize.py` changed once after the runs: `--tsv` given with no paths now means "no
+  runs" instead of "the default files". It only affected a test; the verdicts are identical.

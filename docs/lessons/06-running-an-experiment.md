@@ -49,6 +49,11 @@ Every finished run is a row in `experiment/results/phase1.tsv` with its log file
 out-of-memory retries are recorded, not hidden. The summary, the verdict and the dashboard are all
 generated from that file, so no number in the write-up is typed by hand.
 
+This happened here. The first attempt on the rented H100 crashed in every run within 20 seconds:
+the machine had no C compiler, which `torch.compile` needs to build its GPU kernels. Those 20 rows
+were moved to `experiment/results/parked-2026-12-24-no-c-compiler/`, not deleted, and the
+pre-registration got a dated note saying so. Then the whole sweep ran again from the start.
+
 ## 6. Publish the result you got
 
 If no vocab size beats 8,192, that is the finding, and it is useful: it means autoresearch's

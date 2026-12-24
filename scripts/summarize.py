@@ -198,7 +198,8 @@ def main(argv=None):
     ap.add_argument("--js", default=os.path.join(ROOT, "dashboard/data/results.js"))
     args = ap.parse_args(argv)
 
-    paths = args.tsv if args.tsv else sorted(glob.glob(os.path.join(ROOT, "experiment/results/phase*.tsv")))
+    # --tsv with no paths means "no runs"; leaving --tsv out means "the default files"
+    paths = args.tsv if args.tsv is not None else sorted(glob.glob(os.path.join(ROOT, "experiment/results/phase*.tsv")))
     rows = [r for p in paths for r in read_tsv(p)]
     summary = summarize(rows, load_tokenizer_stats(args.tok))
     summary["source_files"] = [os.path.relpath(p, ROOT) for p in paths]

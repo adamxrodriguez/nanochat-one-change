@@ -414,7 +414,7 @@
   [].forEach.call(document.querySelectorAll("[data-depth]"), function (b) {
     b.addEventListener("click", function () { showDepth(Number(b.getAttribute("data-depth"))); });
   });
-  showDepth(8);
+  showDepth(new URLSearchParams(location.search).get("depth") === "12" ? 12 : 8);
 
   var T = R.speedrun_trigger || { status: "pending", reason: "no results yet" };
   var tLabel = { "pending": "Waiting.", "triggered": "Triggered.", "not triggered": "Not triggered." }[T.status] || T.status;
@@ -442,7 +442,15 @@
     if (baseArm) {
       var by = ys(baseArm.val_bpb.mean);
       el("line", { x1: left, x2: W - right, y1: by, y2: by, "class": "ref-line" }, s);
-      text(s, W - right, by - 6, "8,192 mean " + baseArm.val_bpb.mean.toFixed(4), { "text-anchor": "end" });
+      // Put the label at whichever end has no seed dot near it, so it never sits on a data point.
+      var label = "8,192 mean " + baseArm.val_bpb.mean.toFixed(4);
+      var crowded = function (i) {
+        var a = arms.find(function (x) { return x.vocab === VOCABS[i]; });
+        return !!a && a.seeds.some(function (sd) { return sd.val_bpb != null && Math.abs(ys(sd.val_bpb) - (by - 10)) < 16; });
+      };
+      if (!crowded(0)) text(s, left + 6, by - 6, label, { "text-anchor": "start" });
+      else if (!crowded(VOCABS.length - 1)) text(s, W - right, by - 6, label, { "text-anchor": "end" });
+      else text(s, left + 6, by + 18, label, { "text-anchor": "start" });
     }
     var pts = [];
     VOCABS.forEach(function (vb, i) {

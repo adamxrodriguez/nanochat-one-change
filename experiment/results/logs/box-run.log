@@ -1,0 +1,485 @@
+setup start 2026-12-24T16:20:06Z
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+debconf: delaying package configuration, since apt-utils is not installed
+Selecting previously unselected package patch.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 10186 files and directories currently installed.)
+Preparing to unpack .../patch_2.7.6-7ubuntu0.24.04.2_amd64.deb ...
+Unpacking patch (2.7.6-7ubuntu0.24.04.2) ...
+Setting up patch (2.7.6-7ubuntu0.24.04.2) ...
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+GNU patch 2.7.6
+uv 0.14.0 (x86_64-unknown-linux-gnu)
+1982ef4 Pre-registered vocab size experiment on nanochat: design, tooling, tests, lessons
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+setup done 2026-12-24T16:20:15Z
+run_all start 2026-12-24T16:20:15Z
+NVIDIA H100 80GB HBM3, 81559 MiB
+nanochat: downloading 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd
+autoresearch: downloading 228791fb499afffb54b46200aca536f79142f117
+patching file prepare.py
+patching file train.py
+autoresearch: knobs patch applied (unset env vars = upstream behavior)
+Downloading cpython-3.10.22-linux-x86_64-gnu (download) (28.0MiB)
+ Downloaded cpython-3.10.22-linux-x86_64-gnu (download)
+Using CPython 3.10.22
+Creating virtual environment at: .venv
+Resolved 74 packages in 1ms
+Downloading pygments (1.2MiB)
+Downloading sympy (6.0MiB)
+Downloading networkx (1.6MiB)
+Downloading matplotlib (8.3MiB)
+Downloading pyarrow (45.4MiB)
+Downloading tiktoken (1.1MiB)
+Downloading nvidia-cusparse-cu12 (274.9MiB)
+Downloading nvidia-cusolver-cu12 (255.1MiB)
+Downloading nvidia-cuda-cupti-cu12 (9.8MiB)
+Downloading pandas (12.2MiB)
+Downloading pillow (6.7MiB)
+Downloading numpy (16.0MiB)
+Downloading nvidia-cufft-cu12 (184.2MiB)
+Downloading nvidia-cudnn-cu12 (674.0MiB)
+Downloading nvidia-nvjitlink-cu12 (37.4MiB)
+Downloading nvidia-nvshmem-cu12 (118.9MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (84.0MiB)
+Downloading nvidia-cufile-cu12 (1.1MiB)
+Downloading nvidia-cusparselt-cu12 (273.9MiB)
+Downloading nvidia-nccl-cu12 (307.4MiB)
+Downloading nvidia-curand-cu12 (60.7MiB)
+Downloading triton (162.4MiB)
+Downloading rustbpe (1.0MiB)
+Downloading fonttools (4.6MiB)
+Downloading kiwisolver (1.6MiB)
+Downloading nvidia-cublas-cu12 (566.8MiB)
+Downloading hf-xet (4.0MiB)
+Downloading torch (859.2MiB)
+ Downloaded rustbpe
+ Downloaded nvidia-cufile-cu12
+ Downloaded tiktoken
+ Downloaded kiwisolver
+ Downloaded pygments
+ Downloaded hf-xet
+ Downloaded networkx
+ Downloaded fonttools
+ Downloaded pillow
+ Downloaded nvidia-cuda-cupti-cu12
+ Downloaded matplotlib
+ Downloaded nvidia-nvjitlink-cu12
+ Downloaded numpy
+ Downloaded sympy
+ Downloaded nvidia-curand-cu12
+ Downloaded nvidia-cuda-nvrtc-cu12
+ Downloaded pandas
+ Downloaded pyarrow
+ Downloaded nvidia-nvshmem-cu12
+ Downloaded nvidia-cufft-cu12
+ Downloaded nvidia-cusparselt-cu12
+ Downloaded nvidia-nccl-cu12
+ Downloaded nvidia-cusolver-cu12
+ Downloaded nvidia-cusparse-cu12
+ Downloaded triton
+ Downloaded nvidia-cublas-cu12
+ Downloaded nvidia-cudnn-cu12
+ Downloaded torch
+Prepared 67 packages in 50.66s
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 67 packages in 4.98s
+ + annotated-doc==0.0.4
+ + anyio==4.12.1
+ + certifi==2026.2.25
+ + charset-normalizer==3.4.4
+ + click==8.3.1
+ + contourpy==1.3.2
+ + cycler==0.12.1
+ + exceptiongroup==1.3.1
+ + filelock==3.24.3
+ + fonttools==4.61.1
+ + fsspec==2026.2.0
+ + h11==0.16.0
+ + hf-xet==1.3.1
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + huggingface-hub==1.5.0
+ + idna==3.11
+ + jinja2==3.1.6
+ + kernels==0.12.1
+ + kiwisolver==1.4.9
+ + markdown-it-py==4.0.0
+ + markupsafe==3.0.3
+ + matplotlib==3.10.8
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + networkx==3.4.2
+ + numpy==2.2.6
+ + nvidia-cublas-cu12==12.8.4.1
+ + nvidia-cuda-cupti-cu12==12.8.90
+ + nvidia-cuda-nvrtc-cu12==12.8.93
+ + nvidia-cuda-runtime-cu12==12.8.90
+ + nvidia-cudnn-cu12==9.10.2.21
+ + nvidia-cufft-cu12==11.3.3.83
+ + nvidia-cufile-cu12==1.13.1.3
+ + nvidia-curand-cu12==10.3.9.90
+ + nvidia-cusolver-cu12==11.7.3.90
+ + nvidia-cusparse-cu12==12.5.8.93
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-nccl-cu12==2.27.5
+ + nvidia-nvjitlink-cu12==12.8.93
+ + nvidia-nvshmem-cu12==3.3.20
+ + nvidia-nvtx-cu12==12.8.90
+ + packaging==26.0
+ + pandas==2.3.3
+ + pillow==12.1.1
+ + pyarrow==23.0.1
+ + pygments==2.19.2
+ + pyparsing==3.3.2
+ + python-dateutil==2.9.0.post0
+ + pytz==2026.1.post1
+ + pyyaml==6.0.3
+ + regex==2026.2.19
+ + requests==2.32.5
+ + rich==14.3.3
+ + rustbpe==0.1.0
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sympy==1.14.0
+ + tiktoken==0.12.0
+ + tomli==2.4.0
+ + torch==2.9.1+cu128
+ + tqdm==4.67.3
+ + triton==3.5.1
+ + typer==0.24.1
+ + typing-extensions==4.15.0
+ + tzdata==2025.3
+ + urllib3==2.6.3
+== 1. data and tokenizers ==
+Cache directory: /workspace/.cache/autoresearch
+
+Data: downloading 11 shards (0 already exist)...
+  Downloaded shard_00000.parquet
+  Downloaded shard_00003.parquet
+  Downloaded shard_00006.parquet
+  Downloaded shard_00007.parquet
+  Downloaded shard_00001.parquet
+  Downloaded shard_00002.parquet
+  Downloaded shard_00005.parquet
+  Downloaded shard_00004.parquet
+  Downloaded shard_00009.parquet
+  Downloaded shard_06542.parquet
+  Downloaded shard_00008.parquet
+Data: 11/11 shards ready at /workspace/.cache/autoresearch/data
+
+Tokenizer: training BPE tokenizer...
+Tokenizer: trained in 30.9s, saved to /workspace/.cache/autoresearch/tokenizer_4096/tokenizer.pkl
+Tokenizer: building token_bytes lookup...
+Tokenizer: saved token_bytes to /workspace/.cache/autoresearch/tokenizer_4096/token_bytes.pt
+Tokenizer: sanity check passed (vocab_size=4096)
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: training BPE tokenizer...
+Tokenizer: trained in 26.8s, saved to /workspace/.cache/autoresearch/tokenizer/tokenizer.pkl
+Tokenizer: building token_bytes lookup...
+Tokenizer: saved token_bytes to /workspace/.cache/autoresearch/tokenizer/token_bytes.pt
+Tokenizer: sanity check passed (vocab_size=8192)
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: training BPE tokenizer...
+Tokenizer: trained in 29.8s, saved to /workspace/.cache/autoresearch/tokenizer_16384/tokenizer.pkl
+Tokenizer: building token_bytes lookup...
+Tokenizer: saved token_bytes to /workspace/.cache/autoresearch/tokenizer_16384/token_bytes.pt
+Tokenizer: sanity check passed (vocab_size=16384)
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: training BPE tokenizer...
+Tokenizer: trained in 29.6s, saved to /workspace/.cache/autoresearch/tokenizer_32768/tokenizer.pkl
+Tokenizer: building token_bytes lookup...
+Tokenizer: saved token_bytes to /workspace/.cache/autoresearch/tokenizer_32768/token_bytes.pt
+Tokenizer: sanity check passed (vocab_size=32768)
+
+Done! Ready to train.
+== 2. bytes per token ==
+vocab   4096: 3.553 bytes/token over 5000 val docs
+vocab   8192: 4.017 bytes/token over 5000 val docs
+vocab  16384: 4.413 bytes/token over 5000 val docs
+vocab  32768: 4.705 bytes/token over 5000 val docs
+== 3. runs ==
+-- depth 8 vocab 4096 seed 1 micro-batch 128 (16:23:28)
+   status: crash (recorded)
+-- depth 8 vocab 8192 seed 1 micro-batch 128 (16:23:52)
+   status: crash (recorded)
+-- depth 8 vocab 16384 seed 1 micro-batch 128 (16:24:06)
+   status: crash (recorded)
+-- depth 8 vocab 32768 seed 1 micro-batch 128 (16:24:20)
+   status: crash (recorded)
+-- depth 8 vocab 8192 seed 2 micro-batch 128 (16:24:34)
+   status: crash (recorded)
+-- depth 8 vocab 16384 seed 2 micro-batch 128 (16:24:48)
+   status: crash (recorded)
+-- depth 8 vocab 32768 seed 2 micro-batch 128 (16:25:03)
+   status: crash (recorded)
+-- depth 8 vocab 4096 seed 2 micro-batch 128 (16:25:17)
+   status: crash (recorded)
+-- depth 8 vocab 16384 seed 3 micro-batch 128 (16:25:32)
+   status: crash (recorded)
+-- depth 8 vocab 32768 seed 3 micro-batch 128 (16:25:46)
+   status: crash (recorded)
+-- depth 8 vocab 4096 seed 3 micro-batch 128 (16:26:00)
+   status: crash (recorded)
+-- depth 8 vocab 8192 seed 3 micro-batch 128 (16:26:14)
+   status: crash (recorded)
+== 4. summary ==
+phase 1 d8 vocab   4096: no successful runs
+phase 1 d8 vocab   8192: no successful runs
+phase 1 d8 vocab  16384: no successful runs
+phase 1 d8 vocab  32768: no successful runs
+Phase 3 speedrun: pending. no results with 32,768 yet at depth 8 and 12.
+Done. Raw rows: /root/nanochat-one-change/experiment/results/phase1.tsv
+phase 1 exit 0 at 2026-12-24T16:26:27Z
+NVIDIA H100 80GB HBM3, 81559 MiB
+Resolved 74 packages in 0.99ms
+Checked 67 packages in 1ms
+== 1. data and tokenizers ==
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_4096
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_16384
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_32768
+
+Done! Ready to train.
+== 2. bytes per token ==
+vocab   4096: 3.553 bytes/token over 5000 val docs
+vocab   8192: 4.017 bytes/token over 5000 val docs
+vocab  16384: 4.413 bytes/token over 5000 val docs
+vocab  32768: 4.705 bytes/token over 5000 val docs
+== 3. runs ==
+-- depth 12 vocab 4096 seed 1 micro-batch 128 (16:26:35)
+   status: crash (recorded)
+-- depth 12 vocab 8192 seed 1 micro-batch 128 (16:26:53)
+   status: crash (recorded)
+-- depth 12 vocab 16384 seed 1 micro-batch 128 (16:27:11)
+   status: crash (recorded)
+-- depth 12 vocab 32768 seed 1 micro-batch 128 (16:27:29)
+   status: crash (recorded)
+-- depth 12 vocab 8192 seed 2 micro-batch 128 (16:27:46)
+   status: crash (recorded)
+-- depth 12 vocab 16384 seed 2 micro-batch 128 (16:28:04)
+   status: crash (recorded)
+-- depth 12 vocab 32768 seed 2 micro-batch 128 (16:28:21)
+   status: crash (recorded)
+-- depth 12 vocab 4096 seed 2 micro-batch 128 (16:28:38)
+   status: crash (recorded)
+-- depth 12 vocab 16384 seed 3 micro-batch 128 (16:28:55)
+RELAUNCH after installing gcc 2026-12-24T16:29:28Z
+run_all start 2026-12-24T16:29:28Z
+NVIDIA H100 80GB HBM3, 81559 MiB
+Resolved 74 packages in 1ms
+Checked 67 packages in 1ms
+== 1. data and tokenizers ==
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_4096
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_16384
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_32768
+
+Done! Ready to train.
+== 2. bytes per token ==
+vocab   4096: 3.553 bytes/token over 5000 val docs
+vocab   8192: 4.017 bytes/token over 5000 val docs
+vocab  16384: 4.413 bytes/token over 5000 val docs
+vocab  32768: 4.705 bytes/token over 5000 val docs
+== 3. runs ==
+-- depth 8 vocab 4096 seed 1 micro-batch 128 (16:29:36)
+val_bpb:          1.012930
+-- depth 8 vocab 8192 seed 1 micro-batch 128 (16:35:26)
+val_bpb:          0.996127
+-- depth 8 vocab 16384 seed 1 micro-batch 128 (16:41:12)
+val_bpb:          0.983185
+-- depth 8 vocab 32768 seed 1 micro-batch 128 (16:46:56)
+val_bpb:          0.997217
+-- depth 8 vocab 8192 seed 2 micro-batch 128 (16:52:54)
+val_bpb:          0.996686
+-- depth 8 vocab 16384 seed 2 micro-batch 128 (16:58:26)
+val_bpb:          0.984881
+-- depth 8 vocab 32768 seed 2 micro-batch 128 (17:03:58)
+val_bpb:          0.993327
+-- depth 8 vocab 4096 seed 2 micro-batch 128 (17:09:39)
+val_bpb:          1.010971
+-- depth 8 vocab 16384 seed 3 micro-batch 128 (17:15:08)
+val_bpb:          0.985909
+-- depth 8 vocab 32768 seed 3 micro-batch 128 (17:20:39)
+val_bpb:          0.995433
+-- depth 8 vocab 4096 seed 3 micro-batch 128 (17:26:22)
+val_bpb:          1.012422
+-- depth 8 vocab 8192 seed 3 micro-batch 128 (17:31:52)
+val_bpb:          0.997709
+== 4. summary ==
+phase 1 d8 vocab   4096: val_bpb 1.0121 +/- 0.0010 (n=3)
+phase 1 d8 vocab   8192: val_bpb 0.9968 +/- 0.0008 (n=3)
+phase 1 d8 vocab  16384: val_bpb 0.9847 +/- 0.0014 (n=3)
+phase 1 d8 vocab  32768: val_bpb 0.9953 +/- 0.0019 (n=3)
+  d8 4096 vs 8192: worse (delta +0.0153)
+  d8 16384 vs 8192: better (delta -0.0122)
+  d8 32768 vs 8192: no clear difference (delta -0.0015)
+Phase 3 speedrun: pending. no results with 32,768 yet at depth 12.
+Done. Raw rows: /root/nanochat-one-change/experiment/results/phase1.tsv
+phase 1 exit 0 at 2026-12-24T17:37:23Z
+NVIDIA H100 80GB HBM3, 81559 MiB
+Resolved 74 packages in 1ms
+Checked 67 packages in 2ms
+== 1. data and tokenizers ==
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_4096
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_16384
+
+Done! Ready to train.
+Cache directory: /workspace/.cache/autoresearch
+
+Data: all 11 shards already downloaded at /workspace/.cache/autoresearch/data
+
+Tokenizer: already trained at /workspace/.cache/autoresearch/tokenizer_32768
+
+Done! Ready to train.
+== 2. bytes per token ==
+vocab   4096: 3.553 bytes/token over 5000 val docs
+vocab   8192: 4.017 bytes/token over 5000 val docs
+vocab  16384: 4.413 bytes/token over 5000 val docs
+vocab  32768: 4.705 bytes/token over 5000 val docs
+== 3. runs ==
+-- depth 12 vocab 4096 seed 1 micro-batch 128 (17:37:32)
+   out of memory, retrying with micro-batch 64
+-- depth 12 vocab 4096 seed 1 micro-batch 64 (17:37:52)
+val_bpb:          1.044556
+-- depth 12 vocab 8192 seed 1 micro-batch 128 (17:44:05)
+   out of memory, retrying with micro-batch 64
+-- depth 12 vocab 8192 seed 1 micro-batch 64 (17:44:26)
+val_bpb:          1.016585
+-- depth 12 vocab 16384 seed 1 micro-batch 128 (17:50:31)
+   out of memory, retrying with micro-batch 64
+-- depth 12 vocab 16384 seed 1 micro-batch 64 (17:50:52)
+val_bpb:          1.005883
+-- depth 12 vocab 32768 seed 1 micro-batch 128 (17:57:01)
+   out of memory, retrying with micro-batch 64
+-- depth 12 vocab 32768 seed 1 micro-batch 64 (17:57:22)
+val_bpb:          1.011386
+-- depth 12 vocab 8192 seed 2 micro-batch 64 (18:03:34)
+val_bpb:          1.027495
+-- depth 12 vocab 16384 seed 2 micro-batch 64 (18:09:18)
+val_bpb:          1.007794
+-- depth 12 vocab 32768 seed 2 micro-batch 64 (18:15:04)
+val_bpb:          1.008191
+-- depth 12 vocab 4096 seed 2 micro-batch 64 (18:20:58)
+val_bpb:          1.036320
+-- depth 12 vocab 16384 seed 3 micro-batch 64 (18:26:41)
+val_bpb:          1.017201
+-- depth 12 vocab 32768 seed 3 micro-batch 64 (18:32:26)
+val_bpb:          1.004894
+-- depth 12 vocab 4096 seed 3 micro-batch 64 (18:38:19)
+val_bpb:          1.040935
+-- depth 12 vocab 8192 seed 3 micro-batch 64 (18:44:03)
+val_bpb:          1.017032
+== 4. summary ==
+phase 1 d8 vocab   4096: val_bpb 1.0121 +/- 0.0010 (n=3)
+phase 1 d8 vocab   8192: val_bpb 0.9968 +/- 0.0008 (n=3)
+phase 1 d8 vocab  16384: val_bpb 0.9847 +/- 0.0014 (n=3)
+phase 1 d8 vocab  32768: val_bpb 0.9953 +/- 0.0019 (n=3)
+phase 1b d12 vocab   4096: val_bpb 1.0406 +/- 0.0041 (n=3)
+phase 1b d12 vocab   8192: val_bpb 1.0204 +/- 0.0062 (n=3)
+phase 1b d12 vocab  16384: val_bpb 1.0103 +/- 0.0061 (n=3)
+phase 1b d12 vocab  32768: val_bpb 1.0082 +/- 0.0032 (n=3)
+  d8 4096 vs 8192: worse (delta +0.0153)
+  d8 16384 vs 8192: better (delta -0.0122)
+  d8 32768 vs 8192: no clear difference (delta -0.0015)
+  d12 4096 vs 8192: worse (delta +0.0202)
+  d12 16384 vs 8192: no clear difference (delta -0.0101)
+  d12 32768 vs 8192: better (delta -0.0122)
+Phase 3 speedrun: not triggered. the winner changes with depth (depth 8: 16,384, depth 12: 32,768); the drift is the finding.
+Done. Raw rows: /root/nanochat-one-change/experiment/results/phase1b.tsv
+phase 1b exit 0 at 2026-12-24T18:49:47Z
+phase 1 d8 vocab   4096: val_bpb 1.0121 +/- 0.0010 (n=3)
+phase 1 d8 vocab   8192: val_bpb 0.9968 +/- 0.0008 (n=3)
+phase 1 d8 vocab  16384: val_bpb 0.9847 +/- 0.0014 (n=3)
+phase 1 d8 vocab  32768: val_bpb 0.9953 +/- 0.0019 (n=3)
+phase 1b d12 vocab   4096: val_bpb 1.0406 +/- 0.0041 (n=3)
+phase 1b d12 vocab   8192: val_bpb 1.0204 +/- 0.0062 (n=3)
+phase 1b d12 vocab  16384: val_bpb 1.0103 +/- 0.0061 (n=3)
+phase 1b d12 vocab  32768: val_bpb 1.0082 +/- 0.0032 (n=3)
+  d8 4096 vs 8192: worse (delta +0.0153)
+  d8 16384 vs 8192: better (delta -0.0122)
+  d8 32768 vs 8192: no clear difference (delta -0.0015)
+  d12 4096 vs 8192: worse (delta +0.0202)
+  d12 16384 vs 8192: no clear difference (delta -0.0101)
+  d12 32768 vs 8192: better (delta -0.0122)
+Phase 3 speedrun: not triggered. the winner changes with depth (depth 8: 16,384, depth 12: 32,768); the drift is the finding.
+ALL DONE 2026-12-24T18:49:48Z

@@ -5,10 +5,10 @@ Built on Andrej Karpathy's [nanochat](https://github.com/karpathy/nanochat) (a f
 pipeline that beats GPT-2 for about $48) and [autoresearch](https://github.com/karpathy/autoresearch)
 (a 5-minute experiment harness that an AI agent can drive overnight).
 
-> **Status, 2026-12-24:** designed, built and tested locally. GPU runs not started yet.
-> Every chart below that needs training data says "no runs yet" instead of showing a number.
-> Results will land in [`experiment/results/`](experiment/results/) and this README will be
-> updated from them.
+> **Status, 2026-12-24:** Phase 1 is done: 24 runs on one H100, depth 8 and depth 12.
+> **The best vocabulary size grows with the model:** 16,384 wins at depth 8, and at depth 12 the
+> curve keeps falling to 32,768. Under the rule written before the runs, that drift means the
+> $96 speedrun pair does not run. [Results](#results) · raw rows in [`experiment/results/`](experiment/results/).
 
 ![nanochat pipeline with the one change highlighted](docs/diagrams/pipeline.svg)
 
@@ -78,14 +78,75 @@ Costs are estimates at $3 per GPU hour, the figure in the nanochat README.
 
 ## Results
 
-**Not run yet.** The dashboard below shows the plan and the computed model sizes, and a pending
-state where results will go. The prediction on record: a U shape, with 4,096 and 32,768 both worse
-than 8,192 at this scale, and 16,384 as the open question.
+Run on 2026-12-24 on one H100 80GB, 16:29 to 18:50 UTC. The prediction and the decision rule
+were pushed to this repo at 16:17 UTC (commit [`1982ef4`](https://github.com/adamxrodriguez/nanochat-one-change/commit/1982ef4b1fafb96e31e43ece3ccdff0c10a55880)), before the first run.
+Each number is the mean of three seeds, plus or minus their standard deviation. Lower is better.
+
+| vocab | depth 8: val_bpb | depth 8: call vs 8,192 | depth 12: val_bpb | depth 12: call vs 8,192 |
+|---:|---:|:---|---:|:---|
+| 4,096 | 1.0121 ± 0.0010 | worse | 1.0406 ± 0.0041 | worse |
+| 8,192 | 0.9968 ± 0.0008 | baseline | 1.0204 ± 0.0062 | baseline |
+| 16,384 | **0.9847 ± 0.0014** | **better** (−0.0122) | 1.0103 ± 0.0061 | no clear difference (−0.0101) |
+| 32,768 | 0.9953 ± 0.0019 | no clear difference (−0.0015) | **1.0082 ± 0.0032** | **better** (−0.0122) |
+
+A "call" comes from the rule fixed before any run: an arm differs from 8,192 only if its mean is
+lower or higher by more than max(2 × pooled seed SD, 0.002). `scripts/summarize.py` applies it; no
+call here was made by hand.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/experiment-dark.png">
-  <img alt="Experiment dashboard: run plan, prediction, parameter and compute charts" src="docs/img/experiment-light.png">
+  <img alt="Depth 8 results: a U shape over vocab size with its lowest point at 16,384" src="docs/img/experiment-light.png">
 </picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/experiment-depth12-dark.png">
+  <img alt="Depth 12 results: the curve keeps falling from 4,096 to 32,768" src="docs/img/experiment-depth12-light.png">
+</picture>
+
+**How the prediction did.**
+
+| Prediction (written before the runs) | Result |
+|---|---|
+| 1. 4,096 is worse than 8,192 | Right, at both depths. |
+| 2. 32,768 is worse than 8,192 at depth 8 | Wrong. No clear difference (−0.0015, inside the 0.0030 noise margin). It also never needed the smaller micro-batch the prediction assumed. |
+| 3. 16,384 versus 8,192: no call | 16,384 is clearly better at depth 8 (−0.0122). At depth 12 it is ahead by 0.0101 but inside that depth's wider noise margin. |
+| Overall: a U shape | Right at depth 8, with the bottom at 16,384. At depth 12 there is no U inside this range: 32,768 has the lowest mean. |
+
+**Why the winner moves.** Throughput explains it. A bigger vocabulary means fewer tokens per
+second, but each token carries more text. What matters in a fixed 5 minutes is how much text the
+model gets through:
+
+| vocab | depth 8: tokens/s | depth 8: text/s | depth 12: tokens/s | depth 12: text/s |
+|---:|---:|---:|---:|---:|
+| 4,096 | 1.74M | 6.20 MB | 0.68M | 2.41 MB |
+| 8,192 | 1.64M | **6.60 MB** | 0.66M | 2.65 MB |
+| 16,384 | 1.47M | 6.51 MB | 0.63M | **2.76 MB** |
+| 32,768 | 1.22M | 5.74 MB | 0.57M | 2.66 MB |
+
+At depth 8 the token tables are most of the model (two thirds of it at 32,768), so the biggest
+vocabulary costs 13% of the text throughput against 8,192. At depth 12 the transformer is bigger and
+the same tables are a smaller share, so 32,768 reads as much text per second as 8,192 and keeps the
+better tokens. The larger the model, the cheaper a large vocabulary gets. That is in line with
+[Tao et al. 2024](https://arxiv.org/abs/2407.13623), the threat named in the pre-registration.
+
+**What happens next.** The speedrun rule needed the same vocabulary below 32,768 to win at both
+depths. It did not, so the $96 speedrun pair is not run on this evidence, and the drift is the
+finding. For nanochat's depth 24 it points the same way as the default: if anything, depth 24
+should favor 32,768 or more. This sweep cannot say what is best at depth 24.
+
+**Limits.**
+- Five minutes of training per run. A longer budget could move the optimum.
+- Three seeds. At depth 12 the seeds disagree about four times more than at depth 8 (SD up to 0.006), so
+  the depth 12 calls are weaker.
+- At depth 12 every arm ran out of memory at micro-batch 128 and ran at 64. Gradient accumulation
+  keeps the optimizer batch identical, so only speed changes.
+- One dataset (ClimbMix) and one tokenizer trainer.
+- The machine had 4 CPU cores. The GPU was at 100% utilization when checked and MFU held at 38% to
+  45% in every run, so data loading did not hold training back.
+- The first attempt crashed in every run because the machine had no C compiler for `torch.compile`.
+  Those 20 rows are kept in
+  [`experiment/results/parked-2026-12-24-no-c-compiler/`](experiment/results/parked-2026-12-24-no-c-compiler/)
+  and are not counted.
 
 ## The dashboard
 
